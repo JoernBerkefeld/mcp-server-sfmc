@@ -97,14 +97,14 @@ describe('validate_ssjs tool logic', () => {
     test('declares published diagnostic-contract and SSJS catalog dependencies', () => {
         const manifest = readRepoJson('package.json');
         const lock = readRepoJson('package-lock.json');
-        assert.equal(manifest.dependencies['ampscript-data'], '^4.5.1');
-        assert.equal(manifest.dependencies['handlebars-data'], '^0.8.0');
-        assert.equal(manifest.dependencies['sfmc-language-lsp'], '^4.8.0');
-        assert.equal(manifest.dependencies['ssjs-data'], '^2.1.2');
-        assert.equal(lock.packages['node_modules/ampscript-data'].version, '4.5.1');
-        assert.equal(lock.packages['node_modules/handlebars-data'].version, '0.8.0');
-        assert.equal(lock.packages['node_modules/sfmc-language-lsp'].version, '4.8.0');
-        assert.equal(lock.packages['node_modules/ssjs-data'].version, '2.1.2');
+        assert.equal(manifest.dependencies['ampscript-data'], '^4.5.2');
+        assert.equal(manifest.dependencies['handlebars-data'], '^0.8.2');
+        assert.equal(manifest.dependencies['sfmc-language-lsp'], '^4.8.4');
+        assert.equal(manifest.dependencies['ssjs-data'], '^2.2.1');
+        assert.equal(lock.packages['node_modules/ampscript-data'].version, '4.5.2');
+        assert.equal(lock.packages['node_modules/handlebars-data'].version, '0.8.2');
+        assert.equal(lock.packages['node_modules/sfmc-language-lsp'].version, '4.8.4');
+        assert.equal(lock.packages['node_modules/ssjs-data'].version, '2.2.1');
     });
     test('accepts canonical diagnostics without losing validator messages or fix variants', () => {
         const diags = validateSsjs('Array.isArray(x); JSON.parse(str);', {
@@ -304,6 +304,13 @@ describe('lookup_ssjs_function tool logic', () => {
     test('finds WSProxy method', () => {
         const function_ = sfmcLanguageService.lookupSsjsFunction('retrieve');
         assert.ok(function_, 'retrieve should be found');
+    });
+
+    test('finds Script.Util constructors after the namespace is stripped', () => {
+        for (const name of ['HttpRequest', 'HttpGet']) {
+            const function_ = sfmcLanguageService.lookupSsjsFunction(name);
+            assert.ok(function_, `${name} should be found`);
+        }
     });
 
     test('returns null for unknown function', () => {
